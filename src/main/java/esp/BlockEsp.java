@@ -20,6 +20,7 @@ public class BlockEsp implements ClientModInitializer {
     static final Set<Block> TARGETS = new HashSet<>();
     static boolean enabled = true;
     static int radius = 64;
+    static KeyMapping xrayKey, camKey;
 
     private static final int[] COLORS = {0xFF00FFFF, 0xFFFF55FF, 0xFFFFFF00, 0xFF55FF55, 0xFFFF8800, 0xFFFF3333};
     private static final int MAX_BOXES = 1500;
@@ -47,15 +48,29 @@ public class BlockEsp implements ClientModInitializer {
         KeyMapping menuKey = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping("key.blockesp.menu", InputConstants.KEY_B, category));
 
+        xrayKey = KeyMappingHelper.registerKeyMapping(
+                new KeyMapping("key.blockesp.xray", InputConstants.KEY_H, category));
+        camKey = KeyMappingHelper.registerKeyMapping(
+                new KeyMapping("key.blockesp.freecam", InputConstants.KEY_N, category));
+        XRay.addDefaults();
+        ClientTickEvents.START_CLIENT_TICK.register(FreeCam::blockClicks);
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (menuKey.consumeClick()) {
                 if (allowed(mc)) mc.gui.setScreen(new BlockMenu());
             }
+            while (xrayKey.consumeClick()) XRay.toggle(mc);
+            while (camKey.consumeClick()) FreeCam.toggle(mc);
             if (mc.level != lastLevel) {
+                XRay.off(mc);
+                FreeCam.active = false;
                 lastLevel = mc.level;
                 reset();
             }
-            if (mc.level == null || mc.player == null || !allowed(mc) || !enabled || TARGETS.isEmpty()) return;
+            if (mc.level == null || mc.player == null) return;
+            if (!allowed(mc)) { XRay.off(mc); FreeCam.active = false; return; }
+            XRay.tick(mc);
+            FreeCam.tick(mc);
+            if ( !enabled || TARGETS.isEmpty()) return;
             scan(mc);
             draw(mc);
         });
