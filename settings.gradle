@@ -1,7 +1,12 @@
 pluginManagement {
-    repositories {
-        maven { url = 'https://maven.fabricmc.net/' }
-        gradlePluginPortal()
-    }
+	repositories {
+		maven {
+			name = 'Fabric'
+			url = 'https://maven.fabricmc.net/'
+		}
+		gradlePluginPortal()
+	}
 }
-rootProject.name = 'block-esp'
+
+// Should match your modid
+rootProject.name = 'utility'
